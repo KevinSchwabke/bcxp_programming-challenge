@@ -17,6 +17,13 @@ flowchart TB
         WeatherRecord
     end
 
+    subgraph countries["countries · business code"]
+        CountryRecordMapper
+        HighestPopulationDensityAnalysis
+        CountryRecord
+        GermanNumberParser
+    end
+
     subgraph ports["Ports · input, analysis, output"]
         DataSource["«interface»<br/>DataSource"]
         RecordMapper["«interface»<br/>RecordMapper"]
@@ -47,11 +54,20 @@ flowchart TB
     SmallestTemperatureSpreadAnalysis -. implements .-> Analysis
     WeatherRecordMapper --> WeatherRecord
     SmallestTemperatureSpreadAnalysis --> WeatherRecord
+
+    CountryRecordMapper -. implements .-> RecordMapper
+    HighestPopulationDensityAnalysis -. implements .-> Analysis
+    CountryRecordMapper --> GermanNumberParser
+    CountryRecordMapper --> CountryRecord
+    HighestPopulationDensityAnalysis --> CountryRecord
 ```
 
 - Solid arrow: uses. Dashed arrow: implements.
 - `App` creates all concrete components and wires them; these creation dependencies are not
   drawn to keep the diagram readable.
-- The business code in `weather` knows neither CSV nor the console. Only
-  `WeatherRecordMapper` knows the column names of the weather data.
+- The business code in `weather` and `countries` knows neither CSV nor the console. Only the
+  mappers know the column names of their data set; only `CountryRecordMapper` knows that the
+  country numbers are written in German format.
+- Both subtasks reuse the same ports, adapters and `AnalysisTask`. Adding `countries` did not
+  change any class of `weather`.
 - Apache Commons CSV is used only by `CsvRecordReader`.

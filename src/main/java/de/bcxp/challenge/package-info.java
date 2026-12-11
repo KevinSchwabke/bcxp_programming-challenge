@@ -6,6 +6,8 @@
  * <ul>
  *     <li>{@link de.bcxp.challenge.weather}: business code of the weather subtask (domain
  *     record, mapper, analysis)</li>
+ *     <li>{@link de.bcxp.challenge.countries}: business code of the countries subtask (domain
+ *     record, mapper, number parser, analysis)</li>
  *     <li>{@link de.bcxp.challenge.input}: port for reading data, independent of the format</li>
  *     <li>{@link de.bcxp.challenge.input.csv}: adapter that reads CSV resources</li>
  *     <li>{@link de.bcxp.challenge.analysis}: port for evaluation rules</li>
