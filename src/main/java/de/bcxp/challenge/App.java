@@ -1,23 +1,80 @@
 package de.bcxp.challenge;
 
+import de.bcxp.challenge.input.DataSource;
+import de.bcxp.challenge.input.csv.CsvDataSource;
+import de.bcxp.challenge.input.csv.CsvRecordReader;
+import de.bcxp.challenge.output.ConsoleResultWriter;
+import de.bcxp.challenge.output.ResultWriter;
+import de.bcxp.challenge.task.AnalysisTask;
+import de.bcxp.challenge.weather.SmallestTemperatureSpreadAnalysis;
+import de.bcxp.challenge.weather.WeatherRecord;
+import de.bcxp.challenge.weather.WeatherRecordMapper;
+
+import java.nio.charset.StandardCharsets;
+
 /**
- * The entry class for your solution. This class is only aimed as starting point and not intended as baseline for your software
- * design. Read: create your own classes and packages as appropriate.
+ * Entry point and composition root of the application.
+ *
+ * <p>Creates all components, wires them into analysis tasks and prints their results. This is
+ * the only class that knows the concrete implementations; it contains no business logic itself.
  */
-public final class App {
+public final class App
+{
+
+    private static final System.Logger LOGGER = System.getLogger(App.class.getName());
+
+    private static final int EXIT_CODE_FAILURE = 1;
+
+    private static final String WEATHER_RESOURCE = "de/bcxp/challenge/weather.csv";
+
+    /**
+     * Not instantiable, the class only provides static entry points.
+     */
+    private App()
+    {
+    }
 
     /**
      * This is the main entry method of your program.
+     *
+     * <p>If an analysis fails, the error is logged and the program exits with code 1. No
+     * further analysis runs after a failure.
+     *
      * @param args The CLI arguments passed
      */
-    public static void main(String... args) {
+    public static void main(final String... args)
+    {
+        try
+        {
+            // Your preparation code …
+            final ResultWriter resultWriter = new ConsoleResultWriter(System.out);
+            final AnalysisTask<WeatherRecord, WeatherRecord> weatherTask = createWeatherTask();
 
-        // Your preparation code …
+            final String dayWithSmallestTempSpread = weatherTask.run();     // Your day analysis function call …
+            resultWriter.write("Day with smallest temperature spread", dayWithSmallestTempSpread);
 
-        String dayWithSmallestTempSpread = "Someday";     // Your day analysis function call …
-        System.out.printf("Day with smallest temperature spread: %s%n", dayWithSmallestTempSpread);
+            final String countryWithHighestPopulationDensity = "Some country"; // Your population density analysis function call …
+            resultWriter.write("Country with highest population density", countryWithHighestPopulationDensity);
+        }
+        catch (final RuntimeException exception)
+        {
+            LOGGER.log(System.Logger.Level.ERROR, "Analysis failed: " + exception.getMessage(),
+                    exception);
+            System.exit(EXIT_CODE_FAILURE);
+        }
+    }
 
-        String countryWithHighestPopulationDensity = "Some country"; // Your population density analysis function call …
-        System.out.printf("Country with highest population density: %s%n", countryWithHighestPopulationDensity);
+    /**
+     * Creates the task that finds the day with the smallest temperature spread in the weather
+     * data.
+     *
+     * @return the weather task, formatting its result as the day number
+     */
+    private static AnalysisTask<WeatherRecord, WeatherRecord> createWeatherTask()
+    {
+        final DataSource<WeatherRecord> weatherData = new CsvDataSource<>(WEATHER_RESOURCE,
+                StandardCharsets.US_ASCII, new CsvRecordReader(','), new WeatherRecordMapper());
+        return new AnalysisTask<>(weatherData, new SmallestTemperatureSpreadAnalysis(),
+                weatherRecord -> String.valueOf(weatherRecord.day()));
     }
 }
