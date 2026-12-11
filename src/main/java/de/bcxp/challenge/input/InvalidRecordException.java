@@ -54,6 +54,20 @@ public final class InvalidRecordException extends DataSourceException
      *
      * @param recordNumber the position of the faulty record in the source, starting at 1
      * @param message      the description of the problem
+     */
+    public InvalidRecordException(final int recordNumber, final String message)
+    {
+        super(message);
+        this.recordNumber = recordNumber;
+        this.column = null;
+    }
+
+    /**
+     * Creates an exception for a problem that concerns the record as a whole, caused by another
+     * exception.
+     *
+     * @param recordNumber the position of the faulty record in the source, starting at 1
+     * @param message      the description of the problem
      * @param cause        the underlying exception, e.g. a violated domain rule
      */
     public InvalidRecordException(final int recordNumber, final String message,
