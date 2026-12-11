@@ -153,3 +153,42 @@ Ideally you provide your solutions as Git repository with
 appropriate commits and descriptions. If you have a GitLab.com
 or GitHub account, please feel free to publish your solution
 there.
+
+== Solution notes
+
+NOTE: This section was added as part of my solution. It is not part of the original
+challenge description.
+
+=== Requirements
+
+The challenge description names JDK 11 as the minimum version (see
+<<_install_java,Install Java>>). This solution targets Java 21 (`maven.compiler.release`),
+mainly to use records for immutable domain objects, so building and running requires a
+*JDK 21 or above*.
+
+=== Libraries
+
+Apache Commons CSV 1.14.1::
+    Parses the CSV files. A hand-written parser would have to reimplement quoting, escaping
+    and header handling, which Commons CSV covers in a well-tested way. The library is used
+    only in `CsvRecordReader`, so it can be replaced without changing any other class. It
+    brings `commons-io` and `commons-codec` as transitive dependencies.
+
+JUnit 5.14.5::
+    Already part of the template. Updated from the pre-release milestone `5.8.0-M1` to the
+    latest stable release of JUnit 5.
+
+JaCoCo 0.8.16::
+    Build plugin only, not a runtime dependency. Creates a test coverage report in
+    `target/site/jacoco` during `mvn verify`.
+
+Logging::
+    The application uses `System.Logger` from the JDK instead of a logging library such as
+    SLF4J. It writes only a few log messages, so a separate logging facade and backend would
+    add dependencies without benefit. If needed, `System.Logger` can be routed to SLF4J later
+    without code changes.
+
+=== Component diagram
+
+The components and their dependencies are shown in
+link:docs/component-diagram.md[docs/component-diagram.md].
