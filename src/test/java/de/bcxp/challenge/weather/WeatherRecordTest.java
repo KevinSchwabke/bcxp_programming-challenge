@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests the temperature spread calculation and the validation rule of {@link WeatherRecord}.
  */
-class WeatherRecordTest
+final class WeatherRecordTest
 {
 
     /**
@@ -19,10 +19,10 @@ class WeatherRecordTest
     void temperatureSpreadIsDifferenceBetweenMaximumAndMinimum()
     {
         // given
-        WeatherRecord weatherRecord = new WeatherRecord(14, 61, 59);
+        final WeatherRecord weatherRecord = new WeatherRecord(14, 61, 59);
 
         // when
-        int spread = weatherRecord.temperatureSpread();
+        final int spread = weatherRecord.temperatureSpread();
 
         // then
         assertEquals(2, spread);
@@ -35,10 +35,10 @@ class WeatherRecordTest
     void temperatureSpreadIsZeroWhenMaximumEqualsMinimum()
     {
         // given
-        WeatherRecord weatherRecord = new WeatherRecord(1, 70, 70);
+        final WeatherRecord weatherRecord = new WeatherRecord(1, 70, 70);
 
         // when
-        int spread = weatherRecord.temperatureSpread();
+        final int spread = weatherRecord.temperatureSpread();
 
         // then
         assertEquals(0, spread);
@@ -51,10 +51,10 @@ class WeatherRecordTest
     void temperatureSpreadWorksWithNegativeTemperatures()
     {
         // given
-        WeatherRecord weatherRecord = new WeatherRecord(1, -2, -10);
+        final WeatherRecord weatherRecord = new WeatherRecord(1, -2, -10);
 
         // when
-        int spread = weatherRecord.temperatureSpread();
+        final int spread = weatherRecord.temperatureSpread();
 
         // then
         assertEquals(8, spread);
@@ -68,7 +68,7 @@ class WeatherRecordTest
     void rejectsMaximumBelowMinimum()
     {
         // when / then
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> new WeatherRecord(3, 55, 77));
 
         assertTrue(exception.getMessage().contains("day 3"),
