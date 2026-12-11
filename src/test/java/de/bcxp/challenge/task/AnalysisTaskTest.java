@@ -3,10 +3,8 @@ package de.bcxp.challenge.task;
 import de.bcxp.challenge.analysis.Analysis;
 import de.bcxp.challenge.input.DataSource;
 import de.bcxp.challenge.input.DataSourceException;
-import de.bcxp.challenge.output.ResultWriter;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
@@ -18,47 +16,42 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests the flow of {@link AnalysisTask} from the data source through the analysis and the
- * formatter to the result writer.
+ * Tests the flow of {@link AnalysisTask} from the data source through the analysis to the
+ * formatted result.
  *
  * <p>All collaborators are lambdas, so the tests check only the flow and do not depend on any
- * data format, domain or output channel.
+ * data format or domain.
  */
 final class AnalysisTaskTest
 {
 
-    private static final String LABEL = "Smallest number";
-
     private final DataSource<Integer> dataSource = () -> List.of(3, 1, 2);
     private final Analysis<Integer, Integer> smallestNumber = Collections::min;
     private final Function<Integer, String> formatter = number -> "#" + number;
-    private final List<String> writtenLines = new ArrayList<>();
-    private final ResultWriter recordingWriter =
-            (label, value) -> writtenLines.add(label + ": " + value);
 
     /**
-     * The normal case: the result of the analysis is formatted and written with the label.
+     * The normal case: the result of the analysis is formatted and returned.
      */
     @Test
-    void writesFormattedResultOfAnalysis()
+    void returnsFormattedResultOfAnalysis()
     {
         // given
-        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(LABEL, dataSource,
-                smallestNumber, formatter);
+        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(dataSource, smallestNumber,
+                formatter);
 
         // when
-        task.run(recordingWriter);
+        final String result = task.run();
 
         // then
-        assertEquals(List.of("Smallest number: #1"), writtenLines);
+        assertEquals("#1", result);
     }
 
     /**
-     * A failing data source stops the task. Nothing is written, so no partial or wrong result
-     * can appear.
+     * A failing data source stops the task. The original exception reaches the caller
+     * unchanged.
      */
     @Test
-    void propagatesDataSourceErrorWithoutWriting()
+    void propagatesDataSourceError()
     {
         // given
         final DataSourceException sourceError = new DataSourceException("Simulated source error");
@@ -66,22 +59,20 @@ final class AnalysisTaskTest
         {
             throw sourceError;
         };
-        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(LABEL, failingSource,
+        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(failingSource,
                 smallestNumber, formatter);
 
         // when / then
-        final DataSourceException exception = assertThrows(DataSourceException.class,
-                () -> task.run(recordingWriter));
+        final DataSourceException exception = assertThrows(DataSourceException.class, task::run);
 
         assertSame(sourceError, exception);
-        assertTrue(writtenLines.isEmpty());
     }
 
     /**
-     * A failing analysis stops the task as well, again without writing anything.
+     * A failing analysis stops the task as well, again with the original exception.
      */
     @Test
-    void propagatesAnalysisErrorWithoutWriting()
+    void propagatesAnalysisError()
     {
         // given
         final IllegalArgumentException analysisError =
@@ -90,35 +81,33 @@ final class AnalysisTaskTest
         {
             throw analysisError;
         };
-        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(LABEL, dataSource,
+        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(dataSource,
                 failingAnalysis, formatter);
 
         // when / then
         final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> task.run(recordingWriter));
+                task::run);
 
         assertSame(analysisError, exception);
-        assertTrue(writtenLines.isEmpty());
     }
 
     /**
-     * A formatter that returns null is a programming error. It is reported with the label of
-     * the task, so the faulty task can be identified, and nothing is written.
+     * A formatter that returns null is a programming error. It is reported right here with a
+     * clear message instead of passing null on to the output.
      */
     @Test
     void rejectsNullResultOfFormatter()
     {
         // given
-        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(LABEL, dataSource,
-                smallestNumber, number -> null);
+        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(dataSource, smallestNumber,
+                number -> null);
 
         // when / then
         final NullPointerException exception = assertThrows(NullPointerException.class,
-                () -> task.run(recordingWriter));
+                task::run);
 
-        assertTrue(exception.getMessage().contains(LABEL),
-                "Message should name the task: " + exception.getMessage());
-        assertTrue(writtenLines.isEmpty());
+        assertTrue(exception.getMessage().contains("Formatter returned null"),
+                "Message should name the reason: " + exception.getMessage());
     }
 
     /**
@@ -131,26 +120,10 @@ final class AnalysisTaskTest
         // when / then
         assertAll(
                 () -> assertThrows(NullPointerException.class,
-                        () -> new AnalysisTask<>(null, dataSource, smallestNumber, formatter)),
+                        () -> new AnalysisTask<>(null, smallestNumber, formatter)),
                 () -> assertThrows(NullPointerException.class,
-                        () -> new AnalysisTask<>(LABEL, null, smallestNumber, formatter)),
+                        () -> new AnalysisTask<>(dataSource, null, formatter)),
                 () -> assertThrows(NullPointerException.class,
-                        () -> new AnalysisTask<>(LABEL, dataSource, null, formatter)),
-                () -> assertThrows(NullPointerException.class,
-                        () -> new AnalysisTask<>(LABEL, dataSource, smallestNumber, null)));
-    }
-
-    /**
-     * Without a writer the result could not be presented, so the task does not start.
-     */
-    @Test
-    void rejectsNullWriter()
-    {
-        // given
-        final AnalysisTask<Integer, Integer> task = new AnalysisTask<>(LABEL, dataSource,
-                smallestNumber, formatter);
-
-        // when / then
-        assertThrows(NullPointerException.class, () -> task.run(null));
+                        () -> new AnalysisTask<>(dataSource, smallestNumber, null)));
     }
 }
