@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,7 +51,7 @@ final class DataRecordTest
                 () -> dataRecord.value(MAX_TEMPERATURE_COLUMN));
 
         assertEquals(7, exception.recordNumber());
-        assertEquals(MAX_TEMPERATURE_COLUMN, exception.column());
+        assertEquals(Optional.of(MAX_TEMPERATURE_COLUMN), exception.column());
         assertTrue(exception.getMessage().contains("7")
                         && exception.getMessage().contains(MAX_TEMPERATURE_COLUMN),
                 "Message should name record number and column: " + exception.getMessage());

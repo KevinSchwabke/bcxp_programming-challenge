@@ -16,4 +16,13 @@ public class DataSourceException extends RuntimeException
     {
         super(message);
     }
+
+    /**
+     * @param message the description of the problem
+     * @param cause   the underlying exception
+     */
+    public DataSourceException(final String message, final Throwable cause)
+    {
+        super(message, cause);
+    }
 }
