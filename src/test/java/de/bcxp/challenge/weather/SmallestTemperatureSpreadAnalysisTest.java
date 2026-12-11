@@ -42,8 +42,7 @@ final class SmallestTemperatureSpreadAnalysisTest
     }
 
     /**
-     * Decision #8: on a tie, the first match in source order wins, so the result is
-     * deterministic.
+     * On a tie, the first match in source order wins, so the result is deterministic.
      */
     @Test
     void returnsFirstDayOnTie()
@@ -80,8 +79,8 @@ final class SmallestTemperatureSpreadAnalysisTest
     }
 
     /**
-     * There is no smallest spread without data. Decision #7: the program stops and logs this
-     * message, so it must explain the reason.
+     * There is no smallest spread without data. The program stops and logs this message, so it
+     * must explain the reason.
      */
     @Test
     void rejectsEmptyListWithMeaningfulMessage()
