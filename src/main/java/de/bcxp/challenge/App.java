@@ -1,5 +1,8 @@
 package de.bcxp.challenge;
 
+import de.bcxp.challenge.countries.CountryRecord;
+import de.bcxp.challenge.countries.CountryRecordMapper;
+import de.bcxp.challenge.countries.HighestPopulationDensityAnalysis;
 import de.bcxp.challenge.input.DataSource;
 import de.bcxp.challenge.input.csv.CsvDataSource;
 import de.bcxp.challenge.input.csv.CsvRecordReader;
@@ -26,6 +29,7 @@ public final class App
     private static final int EXIT_CODE_FAILURE = 1;
 
     private static final String WEATHER_RESOURCE = "de/bcxp/challenge/weather.csv";
+    private static final String COUNTRIES_RESOURCE = "de/bcxp/challenge/countries.csv";
 
     /**
      * Not instantiable, the class only provides static entry points.
@@ -49,11 +53,12 @@ public final class App
             // Your preparation code …
             final ResultWriter resultWriter = new ConsoleResultWriter(System.out);
             final AnalysisTask<WeatherRecord, WeatherRecord> weatherTask = createWeatherTask();
+            final AnalysisTask<CountryRecord, CountryRecord> countriesTask = createCountriesTask();
 
             final String dayWithSmallestTempSpread = weatherTask.run();     // Your day analysis function call …
             resultWriter.write("Day with smallest temperature spread", dayWithSmallestTempSpread);
 
-            final String countryWithHighestPopulationDensity = "Some country"; // Your population density analysis function call …
+            final String countryWithHighestPopulationDensity = countriesTask.run(); // Your population density analysis function call …
             resultWriter.write("Country with highest population density", countryWithHighestPopulationDensity);
         }
         catch (final RuntimeException exception)
@@ -76,5 +81,19 @@ public final class App
                 StandardCharsets.US_ASCII, new CsvRecordReader(','), new WeatherRecordMapper());
         return new AnalysisTask<>(weatherData, new SmallestTemperatureSpreadAnalysis(),
                 weatherRecord -> String.valueOf(weatherRecord.day()));
+    }
+
+    /**
+     * Creates the task that finds the country with the highest population density in the
+     * country data.
+     *
+     * @return the countries task, formatting its result as the country name
+     */
+    private static AnalysisTask<CountryRecord, CountryRecord> createCountriesTask()
+    {
+        final DataSource<CountryRecord> countryData = new CsvDataSource<>(COUNTRIES_RESOURCE,
+                StandardCharsets.UTF_8, new CsvRecordReader(';'), new CountryRecordMapper());
+        return new AnalysisTask<>(countryData, new HighestPopulationDensityAnalysis(),
+                CountryRecord::name);
     }
 }

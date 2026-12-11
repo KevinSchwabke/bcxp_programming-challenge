@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -43,18 +44,20 @@ final class AppTest
     }
 
     /**
-     * Reads the real {@code weather.csv}, maps and analyzes it and prints the expected answer
-     * of the challenge as first line.
+     * Reads the real {@code weather.csv} and {@code countries.csv}, maps and analyzes them and
+     * prints the expected answers of the challenge, one per line.
      */
     @Test
-    void printsDayWithSmallestTemperatureSpreadOfWeatherData()
+    void printsResultsOfAllAnalyses()
     {
         // when
         App.main();
 
         // then
-        final String firstLine = output().lines().findFirst().orElse("");
-        assertEquals("Day with smallest temperature spread: 14", firstLine);
+        assertEquals(List.of(
+                        "Day with smallest temperature spread: 14",
+                        "Country with highest population density: Malta"),
+                output().lines().toList());
     }
 
     /**
