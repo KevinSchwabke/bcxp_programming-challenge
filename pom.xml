@@ -14,6 +14,7 @@
         <maven.compiler.release>21</maven.compiler.release>
         <exec.mainClass>de.bcxp.challenge.App</exec.mainClass>
 
+        <commons-csv.version>1.14.1</commons-csv.version>
         <junit.version>5.14.5</junit.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
@@ -34,6 +35,11 @@
     </dependencyManagement>
 
     <dependencies>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>${commons-csv.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
