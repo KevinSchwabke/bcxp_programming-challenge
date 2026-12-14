@@ -39,26 +39,28 @@ public final class App
     }
 
     /**
-     * This is the main entry method of your program.
+     * Runs all analyses and prints their results to the console.
      *
      * <p>If an analysis fails, the error is logged and the program exits with code 1. No
      * further analysis runs after a failure.
      *
-     * @param args The CLI arguments passed
+     * @param args the command line arguments; not used
      */
     public static void main(final String... args)
     {
         try
         {
-            // Your preparation code …
+            // Preparation: wire data sources, analyses and output
             final ResultWriter resultWriter = new ConsoleResultWriter(System.out);
             final AnalysisTask<WeatherRecord, WeatherRecord> weatherTask = createWeatherTask();
             final AnalysisTask<CountryRecord, CountryRecord> countriesTask = createCountriesTask();
 
-            final String dayWithSmallestTempSpread = weatherTask.run();     // Your day analysis function call …
+            // Weather: day with the smallest temperature spread
+            final String dayWithSmallestTempSpread = weatherTask.run();
             resultWriter.write("Day with smallest temperature spread", dayWithSmallestTempSpread);
 
-            final String countryWithHighestPopulationDensity = countriesTask.run(); // Your population density analysis function call …
+            // Countries: country with the highest population density
+            final String countryWithHighestPopulationDensity = countriesTask.run();
             resultWriter.write("Country with highest population density", countryWithHighestPopulationDensity);
         }
         catch (final RuntimeException exception)
